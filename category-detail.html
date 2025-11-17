@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Category Detail - Grocery App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #F8F9FA;
+            max-width: 428px;
+            margin: 0 auto;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            z-index: 10;
+        }
+
+        .back-button {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+        }
+
+        .header-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1A1A1A;
+            flex: 1;
+        }
+
+        .header-illustration {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 48px;
+            opacity: 0.2;
+        }
+
+        /* Search Bar */
+        .search-section {
+            background: white;
+            padding: 12px 20px 16px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+        }
+
+        .search-bar {
+            background: #F5F5F5;
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-bar svg {
+            color: #999;
+            flex-shrink: 0;
+        }
+
+        .search-input {
+            border: none;
+            background: none;
+            outline: none;
+            font-size: 15px;
+            color: #1A1A1A;
+            width: 100%;
+        }
+
+        .search-input::placeholder {
+            color: #999;
+        }
+
+        /* Filter Chips */
+        .filter-section {
+            background: white;
+            padding: 16px 0;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+        }
+
+        .filter-chips {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 0 20px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .filter-chips::-webkit-scrollbar {
+            display: none;
+        }
+
+        .chip {
+            padding: 10px 18px;
+            border-radius: 20px;
+            border: 1.5px solid #E0E0E0;
+            background: white;
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .chip.active {
+            background: #7B3FE4;
+            border-color: #7B3FE4;
+            color: white;
+        }
+
+        .chip:hover:not(.active) {
+            border-color: #7B3FE4;
+            color: #7B3FE4;
+        }
+
+        /* Product List */
+        .product-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 20px 20px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            gap: 16px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 12px;
+            object-fit: cover;
+            background: #F0F0F0;
+        }
+
+        .product-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-header {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .product-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1A1A1A;
+            line-height: 1.3;
+        }
+
+        .product-price {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2D2D2D;
+        }
+
+        .product-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .favorite-button {
+            width: 40px;
+            height: 40px;
+            border: 1.5px solid #E0E0E0;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .favorite-button:hover {
+            border-color: #7B3FE4;
+        }
+
+        .favorite-button.active {
+            background: #FFE5E5;
+            border-color: #FF4458;
+        }
+
+        .add-to-cart-button {
+            background: #34C759;
+            border: none;
+            border-radius: 12px;
+            padding: 0 20px;
+            height: 40px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .add-to-cart-button:hover {
+            background: #2FB350;
+            transform: scale(1.05);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            background: white;
+            padding: 12px 0 20px;
+            box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .nav-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 24px;
+            color: #999;
+            transition: color 0.2s ease;
+        }
+
+        .nav-button.active {
+            color: #7B3FE4;
+        }
+
+        .nav-button svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Category Selector (for demo) */
+        .category-selector {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .category-selector::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category-btn {
+            padding: 10px 20px;
+            border: 2px solid white;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .category-btn:hover,
+        .category-btn.selected {
+            background: white;
+            color: #764ba2;
+        }
+
+        .demo-label {
+            background: #FFD60A;
+            color: #000;
+            padding: 8px 16px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Icons */
+        .icon {
+            width: 20px;
+            height: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Demo Category Selector -->
+    <div class="demo-label">🎨 DEMO: TAP A CATEGORY TO SEE DYNAMIC CONTENT</div>
+    <div class="category-selector">
+        <button class="category-btn selected" data-category="vegetables">🥬 Vegetables</button>
+        <button class="category-btn" data-category="fruits">🍎 Fruits</button>
+        <button class="category-btn" data-category="bread">🍞 Bread</button>
+        <button class="category-btn" data-category="sweets">🍰 Sweets</button>
+        <button class="category-btn" data-category="pasta">🍝 Pasta</button>
+        <button class="category-btn" data-category="drinks">🥤 Drinks</button>
+    </div>
+
+    <!-- Header (Dynamic) -->
+    <header class="header">
+        <button class="back-button">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 18l-6-6 6-6"/>
+            </svg>
+        </button>
+        <h1 class="header-title" id="categoryTitle">Vegetables</h1>
+        <div class="header-illustration" id="categoryIcon">🥬</div>
+    </header>
+
+    <!-- Search Bar (Reusable) -->
+    <section class="search-section">
+        <div class="search-bar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input type="text" class="search-input" placeholder="Search" id="searchInput">
+        </div>
+    </section>
+
+    <!-- Filter Chips (Dynamic) -->
+    <section class="filter-section">
+        <div class="filter-chips" id="filterChips">
+            <!-- Dynamically populated -->
+        </div>
+    </section>
+
+    <!-- Product List (Dynamic) -->
+    <main class="product-list" id="productList">
+        <!-- Dynamically populated -->
+    </main>
+
+    <!-- Bottom Navigation (Reusable) -->
+    <nav class="bottom-nav">
+        <button class="nav-button active">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/>
+                <rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+        </button>
+        <button class="nav-button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="9" cy="21" r="1"/>
+                <circle cx="20" cy="21" r="1"/>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+            </svg>
+        </button>
+        <button class="nav-button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </svg>
+        </button>
+    </nav>
+
+    <script>
+        // ========================================
+        // CATEGORY DATA STRUCTURE
+        // ========================================
+        const categoryData = {
+            vegetables: {
+                title: "Vegetables",
+                icon: "🥬",
+                filters: [
+                    { label: "Cabbage and lettuce", count: 14 },
+                    { label: "Cucumbers and tomatoes", count: null },
+                    { label: "Onions and garlic", count: 8 },
+                    { label: "Peppers", count: 7 },
+                    { label: "Potatoes and roots", count: null }
+                ],
+                products: [
+                    {
+                        name: "Boston Lettuce",
+                        price: "1.10 € / piece",
+                        image: "https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Purple Cauliflower",
+                        price: "1.85 € / kg",
+                        image: "https://images.unsplash.com/photo-1568584711271-e5e12f7c3a9c?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Savoy Cabbage",
+                        price: "1.45 € / kg",
+                        image: "https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Cherry Tomatoes",
+                        price: "2.30 € / kg",
+                        image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=200&h=200&fit=crop"
+                    }
+                ]
+            },
+            fruits: {
+                title: "Fruits",
+                icon: "🍎",
+                filters: [
+                    { label: "Citrus", count: 12 },
+                    { label: "Berries", count: 18 },
+                    { label: "Tropical", count: 9 },
+                    { label: "Stone fruits", count: 6 },
+                    { label: "Melons", count: 4 }
+                ],
+                products: [
+                    {
+                        name: "Organic Strawberries",
+                        price: "3.50 € / kg",
+                        image: "https://images.unsplash.com/photo-1543158266-0066955047b1?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Fresh Bananas",
+                        price: "1.20 € / kg",
+                        image: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Red Apples",
+                        price: "2.10 € / kg",
+                        image: "https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Valencia Oranges",
+                        price: "1.80 € / kg",
+                        image: "https://images.unsplash.com/photo-1582979512210-99b6a53386f9?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Blueberries",
+                        price: "4.20 € / pack",
+                        image: "https://images.unsplash.com/photo-1498557850523-fd3d118b962e?w=200&h=200&fit=crop"
+                    }
+                ]
+            },
+            bread: {
+                title: "Bread",
+                icon: "🍞",
+                filters: [
+                    { label: "White bread", count: 8 },
+                    { label: "Whole grain", count: 12 },
+                    { label: "Baguettes", count: 5 },
+                    { label: "Rolls", count: 15 },
+                    { label: "Specialty", count: 7 }
+                ],
+                products: [
+                    {
+                        name: "Sourdough Loaf",
+                        price: "3.20 € / piece",
+                        image: "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Whole Wheat Bread",
+                        price: "2.50 € / loaf",
+                        image: "https://images.unsplash.com/photo-1586444248902-2f64eddc13df?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "French Baguette",
+                        price: "1.80 € / piece",
+                        image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Dinner Rolls",
+                        price: "2.90 € / pack of 6",
+                        image: "https://images.unsplash.com/photo-1608198093002-ad4e005484ec?w=200&h=200&fit=crop"
+                    }
+                ]
+            },
+            sweets: {
+                title: "Sweets",
+                icon: "🍰",
+                filters: [
+                    { label: "Chocolate", count: 24 },
+                    { label: "Candy", count: 31 },
+                    { label: "Cookies", count: 18 },
+                    { label: "Cakes", count: 9 },
+                    { label: "Ice cream", count: 16 }
+                ],
+                products: [
+                    {
+                        name: "Dark Chocolate Bar",
+                        price: "2.40 € / 100g",
+                        image: "https://images.unsplash.com/photo-1599599810769-bcde5a160d32?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Chocolate Chip Cookies",
+                        price: "3.50 € / pack",
+                        image: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Vanilla Cupcakes",
+                        price: "4.20 € / 4 pack",
+                        image: "https://images.unsplash.com/photo-1576618148400-f54bed99fcfd?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Gummy Bears",
+                        price: "1.90 € / bag",
+                        image: "https://images.unsplash.com/photo-1582058091505-f87a2e55a40f?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Strawberry Ice Cream",
+                        price: "4.50 € / 500ml",
+                        image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=200&h=200&fit=crop"
+                    }
+                ]
+            },
+            pasta: {
+                title: "Pasta",
+                icon: "🍝",
+                filters: [
+                    { label: "Spaghetti", count: 8 },
+                    { label: "Penne", count: 6 },
+                    { label: "Fusilli", count: 5 },
+                    { label: "Whole wheat", count: 9 },
+                    { label: "Specialty shapes", count: 12 }
+                ],
+                products: [
+                    {
+                        name: "Classic Spaghetti",
+                        price: "1.20 € / 500g",
+                        image: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Penne Rigate",
+                        price: "1.40 € / 500g",
+                        image: "https://images.unsplash.com/photo-1598866594230-a7c12756260f?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Fusilli Tricolore",
+                        price: "1.80 € / 500g",
+                        image: "https://images.unsplash.com/photo-1611171711535-3f83d8d48c29?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Whole Wheat Pasta",
+                        price: "1.60 € / 500g",
+                        image: "https://images.unsplash.com/photo-1551462147-37d3a1b358c7?w=200&h=200&fit=crop"
+                    }
+                ]
+            },
+            drinks: {
+                title: "Drinks",
+                icon: "🥤",
+                filters: [
+                    { label: "Juices", count: 16 },
+                    { label: "Sodas", count: 22 },
+                    { label: "Water", count: 11 },
+                    { label: "Coffee & Tea", count: 18 },
+                    { label: "Energy drinks", count: 8 }
+                ],
+                products: [
+                    {
+                        name: "Fresh Orange Juice",
+                        price: "3.20 € / 1L",
+                        image: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Sparkling Water",
+                        price: "0.80 € / 1L",
+                        image: "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Cola Classic",
+                        price: "1.50 € / 1.5L",
+                        image: "https://images.unsplash.com/photo-1554866585-cd94860890b7?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Green Tea",
+                        price: "2.40 € / box",
+                        image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=200&h=200&fit=crop"
+                    },
+                    {
+                        name: "Apple Juice",
+                        price: "2.80 € / 1L",
+                        image: "https://images.unsplash.com/photo-1600329211184-e8d32d2c82f3?w=200&h=200&fit=crop"
+                    }
+                ]
+            }
+        };
+
+        // ========================================
+        // RENDER FUNCTIONS
+        // ========================================
+
+        function renderCategory(categoryKey) {
+            const data = categoryData[categoryKey];
+
+            // Update header
+            document.getElementById('categoryTitle').textContent = data.title;
+            document.getElementById('categoryIcon').textContent = data.icon;
+
+            // Render filter chips
+            const filterChipsContainer = document.getElementById('filterChips');
+            filterChipsContainer.innerHTML = data.filters.map((filter, index) => {
+                const countText = filter.count ? ` (${filter.count})` : '';
+                const activeClass = index === 0 ? 'active' : '';
+                return `<button class="chip ${activeClass}">${filter.label}${countText}</button>`;
+            }).join('');
+
+            // Render products
+            const productListContainer = document.getElementById('productList');
+            productListContainer.innerHTML = data.products.map(product => `
+                <article class="product-card">
+                    <img src="${product.image}"
+                         alt="${product.name}"
+                         class="product-image">
+                    <div class="product-info">
+                        <div class="product-header">
+                            <h3 class="product-name">${product.name}</h3>
+                            <p class="product-price">${product.price}</p>
+                        </div>
+                        <div class="product-actions">
+                            <button class="favorite-button">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                </svg>
+                            </button>
+                            <button class="add-to-cart-button">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                    <circle cx="9" cy="21" r="1"/>
+                                    <circle cx="20" cy="21" r="1"/>
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+
+            // Re-attach event listeners
+            attachProductEventListeners();
+        }
+
+        function attachProductEventListeners() {
+            // Filter chip interaction
+            document.querySelectorAll('.chip').forEach(chip => {
+                chip.addEventListener('click', function() {
+                    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // Favorite button interaction
+            document.querySelectorAll('.favorite-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    this.classList.toggle('active');
+                    const svg = this.querySelector('svg');
+                    if (this.classList.contains('active')) {
+                        svg.setAttribute('fill', '#FF4458');
+                        svg.setAttribute('stroke', '#FF4458');
+                    } else {
+                        svg.setAttribute('fill', 'none');
+                        svg.setAttribute('stroke', '#999');
+                    }
+                });
+            });
+
+            // Add to cart interaction
+            document.querySelectorAll('.add-to-cart-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    const originalHTML = this.innerHTML;
+                    this.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>';
+
+                    setTimeout(() => {
+                        this.innerHTML = originalHTML;
+                    }, 1000);
+                });
+            });
+        }
+
+        // ========================================
+        // INITIALIZATION
+        // ========================================
+
+        // Category selector interaction
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+
+                const category = this.getAttribute('data-category');
+                renderCategory(category);
+            });
+        });
+
+        // Navigation interaction
+        document.querySelectorAll('.nav-button').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.nav-button').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            document.querySelectorAll('.product-card').forEach(card => {
+                const productName = card.querySelector('.product-name').textContent.toLowerCase();
+                if (productName.includes(searchTerm)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        // Initial render
+        renderCategory('vegetables');
+    </script>
+</body>
+</html>
