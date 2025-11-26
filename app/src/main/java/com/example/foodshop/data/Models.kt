@@ -38,6 +38,19 @@ data class NutritionInfo(
     val vitamins: List<String> = emptyList()
 )
 
+data class Review(
+    val id: String,
+    val productId: Int,
+    val rating: Int,
+    val title: String,
+    val comment: String,
+    val userName: String,
+    val userImage: String = "",
+    val date: String,
+    val helpfulCount: Int = 0,
+    val verified: Boolean = false
+)
+
 data class FilterChip(
     val id: Int,
     val label: String,
@@ -79,4 +92,21 @@ data class DeliveryOption(
     val price: Float,
     val estimatedDays: String,
     val icon: String = "delivery"
+)
+
+data class User(
+    val id: String,
+    val name: String,
+    val email: String,
+    val phoneNumber: String = "",
+    val address: String = "",
+    val profileImage: String = "",
+    val createdAt: String = ""
+)
+
+data class AuthState(
+    val isAuthenticated: Boolean = false,
+    val currentUser: User? = null,
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null
 )

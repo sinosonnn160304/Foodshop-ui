@@ -811,4 +811,237 @@ object DataRepository {
             FilterChip(5, "Potatoes and carrots", false)
         )
     }
+
+    // Reviews storage
+    private val reviews = mutableListOf<Review>(
+        // Reviews for Boston Lettuce (Product ID 1)
+        Review(
+            id = "r1",
+            productId = 1,
+            rating = 5,
+            title = "Freshest lettuce I've ever bought!",
+            comment = "The Boston lettuce was incredibly fresh and crisp. The leaves were perfect for our salad, and it stayed fresh for over a week in the fridge. Will definitely buy again!",
+            userName = "Sarah Johnson",
+            date = "Nov 18, 2025",
+            helpfulCount = 12,
+            verified = true
+        ),
+        Review(
+            id = "r2",
+            productId = 1,
+            rating = 4,
+            title = "Great quality, slightly pricey",
+            comment = "Very good quality lettuce with tender leaves. The taste is excellent and it's clearly organic. Just wish it was a bit more affordable.",
+            userName = "Michael Chen",
+            date = "Nov 15, 2025",
+            helpfulCount = 8,
+            verified = true
+        ),
+        Review(
+            id = "r3",
+            productId = 1,
+            rating = 5,
+            title = "Perfect for my sandwich shop",
+            comment = "I use this for my small sandwich business. Customers love the quality and freshness. The buttery texture makes our sandwiches stand out.",
+            userName = "Emily Rodriguez",
+            date = "Nov 10, 2025",
+            helpfulCount = 15,
+            verified = true
+        ),
+        Review(
+            id = "r4",
+            productId = 1,
+            rating = 4,
+            title = "Good lettuce",
+            comment = "Nice and fresh, good flavor. No complaints, would recommend to anyone looking for quality produce.",
+            userName = "David Kim",
+            date = "Nov 8, 2025",
+            helpfulCount = 5,
+            verified = false
+        ),
+
+        // Reviews for Fresh Tomatoes (Product ID 4)
+        Review(
+            id = "r5",
+            productId = 4,
+            rating = 5,
+            title = "Best tomatoes ever!",
+            comment = "These vine-ripened tomatoes are incredible! So flavorful and juicy. I made the best pasta sauce with them. Worth every penny!",
+            userName = "Jessica Martinez",
+            date = "Nov 20, 2025",
+            helpfulCount = 18,
+            verified = true
+        ),
+        Review(
+            id = "r6",
+            productId = 4,
+            rating = 5,
+            title = "Amazing flavor",
+            comment = "Finally found tomatoes that actually taste like tomatoes! Perfect for salads and sandwiches.",
+            userName = "Robert Taylor",
+            date = "Nov 17, 2025",
+            helpfulCount = 10,
+            verified = true
+        ),
+        Review(
+            id = "r7",
+            productId = 4,
+            rating = 4,
+            title = "Very good quality",
+            comment = "Great tomatoes, very fresh and flavorful. Only giving 4 stars because they were slightly softer than expected.",
+            userName = "Amanda White",
+            date = "Nov 12, 2025",
+            helpfulCount = 6,
+            verified = true
+        ),
+
+        // Reviews for Apple (Product ID 9)
+        Review(
+            id = "r8",
+            productId = 9,
+            rating = 5,
+            title = "Crisp and delicious!",
+            comment = "These Honeycrisp apples are perfect! Sweet, crunchy, and juicy. My kids love them as a healthy snack.",
+            userName = "Lisa Anderson",
+            date = "Nov 19, 2025",
+            helpfulCount = 14,
+            verified = true
+        ),
+        Review(
+            id = "r9",
+            productId = 9,
+            rating = 5,
+            title = "Best apples in town",
+            comment = "I've tried apples from several stores, and these are by far the best. Great for eating fresh or baking.",
+            userName = "James Wilson",
+            date = "Nov 14, 2025",
+            helpfulCount = 9,
+            verified = true
+        ),
+
+        // Reviews for Sourdough Bread (Product ID 15)
+        Review(
+            id = "r10",
+            productId = 15,
+            rating = 5,
+            title = "Authentic sourdough perfection",
+            comment = "This is real sourdough bread! Amazing crust, perfect tang, and great texture. Best I've had outside of a bakery.",
+            userName = "Daniel Brown",
+            date = "Nov 21, 2025",
+            helpfulCount = 22,
+            verified = true
+        ),
+        Review(
+            id = "r11",
+            productId = 15,
+            rating = 5,
+            title = "Absolutely delicious",
+            comment = "The flavor is outstanding! Perfect for toast or sandwiches. The crust is crispy and the inside is soft and chewy.",
+            userName = "Rachel Green",
+            date = "Nov 16, 2025",
+            helpfulCount = 11,
+            verified = true
+        ),
+        Review(
+            id = "r12",
+            productId = 15,
+            rating = 4,
+            title = "Great bread, wish it was bigger",
+            comment = "Excellent sourdough with authentic flavor. Only complaint is the loaf could be larger for the price.",
+            userName = "Christopher Lee",
+            date = "Nov 11, 2025",
+            helpfulCount = 7,
+            verified = false
+        )
+    )
+
+    fun getReviews(productId: Int): List<Review> {
+        return reviews.filter { it.productId == productId }
+            .sortedByDescending { it.date }
+    }
+
+    fun addReview(review: Review) {
+        reviews.add(0, review)
+    }
+
+    // User authentication storage
+    private val users = mutableListOf<Pair<String, User>>(
+        // Email to User mapping with password stored separately
+        "demo@foodshop.com" to User(
+            id = "user1",
+            name = "Demo User",
+            email = "demo@foodshop.com",
+            phoneNumber = "+1234567890",
+            address = "123 Main St, San Francisco, CA",
+            createdAt = "Jan 1, 2025"
+        )
+    )
+
+    private val passwords = mutableMapOf(
+        "demo@foodshop.com" to "password123"
+    )
+
+    private var currentUser: User? = null
+
+    fun getCurrentUser(): User? {
+        return currentUser
+    }
+
+    fun loginUser(email: String, password: String): User? {
+        val storedPassword = passwords[email.lowercase()]
+        if (storedPassword != null && storedPassword == password) {
+            val user = users.find { it.first.equals(email, ignoreCase = true) }?.second
+            currentUser = user
+            return user
+        }
+        return null
+    }
+
+    fun registerUser(name: String, email: String, password: String, phoneNumber: String): User? {
+        val emailLower = email.lowercase()
+
+        // Check if email already exists
+        if (users.any { it.first.equals(emailLower, ignoreCase = true) }) {
+            return null
+        }
+
+        val newUser = User(
+            id = "user${System.currentTimeMillis()}",
+            name = name,
+            email = emailLower,
+            phoneNumber = phoneNumber,
+            createdAt = getCurrentDate()
+        )
+
+        users.add(emailLower to newUser)
+        passwords[emailLower] = password
+        currentUser = newUser
+
+        return newUser
+    }
+
+    fun logoutUser() {
+        currentUser = null
+    }
+
+    private fun getCurrentDate(): String {
+        val calendar = java.util.Calendar.getInstance()
+        val month = when (calendar.get(java.util.Calendar.MONTH)) {
+            0 -> "Jan"
+            1 -> "Feb"
+            2 -> "Mar"
+            3 -> "Apr"
+            4 -> "May"
+            5 -> "Jun"
+            6 -> "Jul"
+            7 -> "Aug"
+            8 -> "Sep"
+            9 -> "Oct"
+            10 -> "Nov"
+            else -> "Dec"
+        }
+        val day = calendar.get(java.util.Calendar.DAY_OF_MONTH)
+        val year = calendar.get(java.util.Calendar.YEAR)
+        return "$month $day, $year"
+    }
 }
